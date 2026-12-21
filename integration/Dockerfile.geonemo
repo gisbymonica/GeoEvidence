@@ -1,0 +1,9 @@
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /toolkit
+ARG GEONEMO_COMMIT=d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81
+RUN git init && git fetch --depth=1 https://github.com/NVIDIA/GeoNeMo.git "$GEONEMO_COMMIT" \
+    && git checkout --detach FETCH_HEAD && uv sync --frozen --no-dev --python 3.12 \
+    && rm -rf /root/.cache/uv
+ENV PATH="/toolkit/.venv/bin:$PATH"
+CMD ["sh","-c","geonemo-services database migrate && exec geonemo-services api --role toolkit --host 0.0.0.0 --port 8101"]

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geo Evidence Explorer | Observed Surface Change</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/dark/main.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://js.arcgis.com/4.34/"></script>
+<body>
+<header><div><small>GEO EVIDENCE EXPLORER</small><h1>From imagery to evidence</h1></div><div class="case">VALENCIA, SPAIN <span>2024 · HISTORICAL CASE</span></div><div class="brand" aria-label="Monica">m</div></header>
+<main>
+<div id="map" aria-label="ArcGIS map of the Valencia imagery comparison"></div>
+<div id="layer-label" class="maplabel">SENTINEL-2 L2A</div>
+<aside id="tools" aria-label="Evidence controls">
+<button id="collapse" type="button" aria-expanded="true" aria-controls="panel">Map layers <span>−</span></button>
+<section id="panel">
+<div class="eyebrow">01 / IMAGERY PAIR</div>
+<div class="pair" role="group" aria-label="Image date">
+<button id="before" type="button" aria-pressed="true"><small>BEFORE</small>26 Oct 2024</button>
+<button id="after" type="button" aria-pressed="false"><small>AFTERMATH</small>10 Nov 2024</button>
+</div>
+<div class="eyebrow">02 / COMPARE THE EVIDENCE</div>
+<label><input id="change" type="checkbox"><i class="swatch change"></i>GeoNeMo change mask</label>
+<label><input id="flood" type="checkbox"><i class="swatch flood"></i>Copernicus flood reference</label>
+<p class="note">The mask measures surface change between dates. It does not identify flood extent.</p>
+<button id="details" type="button" aria-expanded="false" aria-controls="report">View analysis details</button>
+<p id="status" role="status">Loading evidence…</p>
+</section>
+</aside>
+<section id="report" hidden aria-label="Analysis details">
+<div class="reporthead"><h2>What the analysis measured</h2><button id="close-report" type="button">Close</button></div>
+<div id="metrics"></div>
+<div id="source-links"></div>
+<p>No vision model was used. Clouds, land management, and other changes can affect an optical comparison. The Copernicus layer is an independent reference from a different observation window.</p>
+</section>
+</main>
+<footer><span>Contains modified Copernicus Sentinel data 2024 · Earth Search</span><span>Copernicus Emergency Management Service (© 2024 European Union), EMSR773</span><span>ArcGIS Maps SDK for JavaScript</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
+

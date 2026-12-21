@@ -9,6 +9,53 @@ is not detecting flooding from imagery.
 
 The redesigned workbench uses a single command bar, a map beside a source evidence rail, and an Esri World Topographic basemap. No ArcGIS API key is required for this read-only demo.
 
+## Historical case: observed surface change in Valencia
+
+The ArcGIS Maps SDK viewer compares Sentinel-2 L2A imagery from **26 October 2024**
+and **10 November 2024**, before and after the 29 October Valencia flood. The
+second image shows the aftermath, not peak inundation.
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory dist
+```
+
+Open **http://127.0.0.1:8765/historical/**. Switch dates and toggle the magenta
+GeoNeMo change mask and the independently mapped cyan Copernicus outline.
+The viewer loads precomputed evidence and needs internet access for the ArcGIS
+SDK, but does not need an API key, a GeoNeMo server, a GPU, or a model endpoint.
+The two overlays answer different questions and are not expected to coincide.
+
+### Reproduce the analysis
+
+With Python 3.12, install the historical case dependencies and run:
+
+```sh
+python -m pip install -r integration/requirements-change.txt
+python integration/valencia_change.py
+```
+
+The script fetches the two exact Earth Search STAC records and reads the bounded
+true-color visual asset and scene classification layer. It compares display RGB, not calibrated reflectance. It excludes pixels not identified as
+vegetation, bare ground, or water in each date's classification. It stages the
+two georeferenced RGB crops, invokes the pinned NVIDIA GeoNeMo
+[Change Analysis skill](https://nvidia.github.io/GeoNeMo/_parts/skills/geonemo-change-analysis/references/examples.html),
+verifies the evidence checksums and changed-pixel count, and reprojects the
+measured mask for display. The status, bounds, source IDs, native-scene validity,
+common coverage, threshold, and output area are recorded in
+[`result.json`](dist/historical/data/result.json). A qualifying region is
+needed for detected status; reported thresholded area includes all qualifying
+pixels, including individual pixels outside the largest regions.
+
+This demonstrates optical surface change, not flood classification, causation,
+a peak flood boundary, or a model accuracy evaluation. No vision model was run.
+The NOAA forecast workflow remains separate.
+
+- Contains modified Copernicus Sentinel data 2024, accessed through
+  [Element 84 Earth Search](https://github.com/Element84/earth-search).
+- Copernicus Emergency Management Service (© 2024 European Union),
+  [EMSR773](https://mapping.emergency.copernicus.eu/activations/EMSR773/),
+  AOI01 first delineation, observed-event polygons clipped and simplified for display.
+
 ## Run both sources locally
 
 With Docker and Compose v2 installed and running, extract this folder and run:

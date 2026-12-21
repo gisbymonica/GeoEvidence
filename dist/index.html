@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geo Evidence Explorer</title>
+<link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./style.css">
+<script defer src="./vendor/leaflet.js"></script><script defer src="./explorer.js"></script></head>
+<body>
+<header class="app-bar"><a class="wordmark" href="./" aria-label="Geo Evidence Explorer home"><span class="brand-glyph" aria-hidden="true">◈</span> Geo Evidence Explorer</a><a class="history-link" href="./historical/">Historical change analysis ↗</a><span class="monogram" aria-label="Monica">m</span></header>
+<main>
+<div class="heading"><div><p class="eyebrow">FLOOD EVIDENCE / MARYLAND DEMO</p><h1>Forecast & imagery workbench</h1><p class="subtitle">Compare forecast flood extent with indexed Sentinel-2 scenes.</p></div><div class="source-summary"><span>01 / NOAA ArcGIS</span><span>02 / NVIDIA GeoNeMo</span></div></div>
+<section class="command-bar" aria-labelledby="selection-title"><div class="bounds-wrap"><h2 id="selection-title">Area of interest</h2><p id="bounds" class="bounds"></p></div><div class="buttons"><button id="draw" type="button" aria-pressed="false">Draw area</button><button id="reset" type="button" aria-label="Reset example">Maryland example</button></div><div class="dates"><label>Imagery from <input id="start" type="date" value="2026-11-01" required></label><label>Imagery to <input id="end" type="date" value="2026-12-03" required></label></div><button class="run" id="run" type="button">Query sources <span aria-hidden="true">→</span></button></section>
+<div class="workspace">
+<section class="map-shell" aria-label="Evidence map and legend">
+<div class="map-head"><span class="eyebrow">MAP VIEW</span><p id="hint">Use the Maryland example or tap two opposite corners to draw your own area.</p></div><div id="map" role="region" aria-label="Evidence map"></div>
+<div class="legend"><span class="aoi">Selected area</span><span class="flood">NOAA forecast extent</span><span class="scene">GeoNeMo imagery footprint</span></div>
+</section>
+<aside class="rail" aria-label="Source evidence">
+<section aria-labelledby="flood-title"><div class="source-id"><span>01</span> NOAA / ArcGIS Feature Service</div><h2 id="flood-title">Flood forecast</h2><p id="flood-status" role="status">Run a query to see NOAA’s forecast polygons.</p><p class="fine">Experimental modeled extent, not observed flooding.</p><a class="source-link" href="https://maps.water.noaa.gov/server/rest/services/nwm/mrf_nbm_5day_max_inundation_extent/FeatureServer/0" target="_blank" rel="noopener noreferrer">NOAA source layer ↗</a></section>
+<section aria-labelledby="catalog-title"><div class="source-id"><span>02</span> NVIDIA / GeoNeMo catalog</div><h2 id="catalog-title">Imagery evidence</h2><p id="catalog-status" role="status">Connect the local GeoNeMo runtime to search.</p><ul id="scenes"></ul><p class="fine">Imagery dates filter the indexed collection only. Coverage is not evidence of flooding.</p></section>
+</aside></div>
+<footer><span id="mode" role="status">Checking catalog connection…</span><span>Evidence discovery only · Not for emergency decisions</span></footer>
+</main></body></html>
