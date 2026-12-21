@@ -1,0 +1,62 @@
+# Local demo only: neither the toolkit nor PostgreSQL is published to the host.
+name: geo-evidence-demo
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: geonemo
+      POSTGRES_PASSWORD: demo-only-local-db
+      POSTGRES_DB: geonemo
+      TZ: UTC
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U geonemo -d geonemo -h 127.0.0.1']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  geonemo:
+    build: {context: ., dockerfile: Dockerfile.geonemo}
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      GEONEMO_AUTH_ENABLED: 'false'
+      GEONEMO_GKB_ENABLED: 'false'
+      GEONEMO_GKB_PROJECTION_ENABLED: 'false'
+      GEONEMO_STATE_ROOT: /state
+      GEONEMO_GKB_ROOT: /state/gkb
+      GEONEMO_EXTENSION_REGISTRY_ROOT: /state/extensions
+      GEONEMO_SERVICES_API_ENDPOINT: http://127.0.0.1:8101
+      GEONEMO_OTLP_ENDPOINT: http://127.0.0.1:4317
+      GEONEMO_CATALOG_DATABASE_URL: &dsn postgresql://geonemo:demo-only-local-db@postgres:5432/geonemo
+      GEONEMO_CATALOG_MIGRATION_DATABASE_URL: *dsn
+      GEONEMO_TELEMETRY_DATABASE_URL: *dsn
+      GEONEMO_TELEMETRY_MIGRATION_DATABASE_URL: *dsn
+      GEONEMO_AGENTS_DATABASE_URL: *dsn
+      GEONEMO_AGENTS_MIGRATION_DATABASE_URL: *dsn
+      GEONEMO_ACCESS_DATABASE_URL: *dsn
+      GEONEMO_GKB_DATABASE_URL: *dsn
+      GEONEMO_GKB_MIGRATION_DATABASE_URL: *dsn
+      GEONEMO_TOOLS_DATABASE_URL: *dsn
+      GEONEMO_TOOLS_MIGRATION_DATABASE_URL: *dsn
+    volumes: [toolkit-state:/state]
+    healthcheck:
+      test: [CMD, python, -c, 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8101/v1/health/live", timeout=2)']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  explorer:
+    image: python:3.12-slim
+    depends_on:
+      geonemo: {condition: service_healthy}
+    environment:
+      GEONEMO_URL: http://geonemo:8101
+      GEO_EXPLORER_CONTAINER: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    working_dir: /app
+    command: ['sh', '-c', 'python integration/seed.py && exec python integration/serve.py']
+    volumes: ['..:/app:ro']
+    ports: ['127.0.0.1:8765:8765']
+volumes:
+  pg-data:
+  toolkit-state:
